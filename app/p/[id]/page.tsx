@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { RETENTION_NOTICE } from "@/lib/retention";
+import { SERVICE_NAME, SERVICE_SENTENCE } from "@/lib/service";
 import { getSupabase } from "@/lib/supabase";
 import { CopyLink } from "./copy-link";
 import { ResultView, type Result } from "./result";
@@ -16,6 +18,41 @@ const formatDeadline = new Intl.DateTimeFormat("ko-KR", {
   dateStyle: "long",
   timeStyle: "short",
 });
+
+// 제목과 화면이 같은 내용을 쓰므로 한 번만 불러요.
+const getPoll = cache(async (id: string) =>
+  getSupabase().rpc("get_poll", { p_id: id }),
+);
+
+// 링크를 보냈을 때 보이는 제목에 일 이름을 넣어요. 없는 링크는 기본 제목이에요.
+export async function generateMetadata({
+  params,
+}: PageProps<"/p/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID.test(id)) return {};
+  const { data } = await getPoll(id);
+  if (!data) return {};
+
+  const names = (data as Poll).questions.map((q) => q.title).join(", ");
+  const title = `${names} 골라 주세요`;
+  return {
+    title,
+    // openGraph는 통째로 바뀌어서 공통 값도 다시 적어요.
+    openGraph: {
+      title,
+      description: SERVICE_SENTENCE,
+      siteName: SERVICE_NAME,
+      locale: "ko_KR",
+      type: "website",
+      images: "/opengraph-image.png",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      images: "/opengraph-image.png",
+    },
+  };
+}
 
 export default function PollPage({ params }: PageProps<"/p/[id]">) {
   return (
@@ -60,7 +97,7 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   const token = (await cookies()).get(VOTER_COOKIE)?.value;
   const supabase = getSupabase();
   const [pollResult, ballotResult] = await Promise.all([
-    supabase.rpc("get_poll", { p_id: id }),
+    getPoll(id),
     supabase.rpc("get_ballot", {
       p_poll_id: id,
       p_token: token && UUID.test(token) ? token : null,

@@ -81,6 +81,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-4xl: 9999px; /* 배지 */
+  --radius-phone: 2.5rem; /* 랜딩의 아이폰 목업 테두리에만 */
 
   --font-sans: "Paperlogy", system-ui, sans-serif;
   --font-heading: var(--font-sans);
