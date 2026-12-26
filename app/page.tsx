@@ -1,9 +1,10 @@
+import { CreateForm } from "./create-form";
+
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <h1 className="text-center text-3xl font-semibold tracking-tight">
-        나만의 MVP, 여기서 시작해요
-      </h1>
+    <main className="mx-auto w-full max-w-md p-6">
+      <h1 className="mb-6 text-2xl font-semibold">정할 일 만들기</h1>
+      <CreateForm />
     </main>
   );
 }
