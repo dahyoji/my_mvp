@@ -99,7 +99,12 @@ export function CreateForm() {
               }
               className="size-4 accent-primary"
             />
-            빠질 수 있어요 (&quot;당근을 흔들어주세요&quot; 추가)
+            <span className="flex flex-col">
+              당근을 흔들게요.
+              <span className="text-xs text-muted-foreground">
+                빠질 수 있어요
+              </span>
+            </span>
           </label>
 
           {questions.length > 1 && (

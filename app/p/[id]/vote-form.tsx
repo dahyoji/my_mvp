@@ -25,7 +25,7 @@ export type Ballot = {
   choices: Record<string, string | null>;
 };
 
-const ABSTAIN = "당근을 흔들어주세요";
+const ABSTAIN = "당근을 흔들게요.";
 
 // 선택지 줄: 테두리 없이, 고른 줄만 연한 주색 바탕
 const row = "flex min-h-12 items-center gap-2 rounded-lg px-4 py-2 break-words";

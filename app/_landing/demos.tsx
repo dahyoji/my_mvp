@@ -122,7 +122,7 @@ export function CreateDemo() {
 export function VoteDemo() {
   const [ref, step] = useLoop([1100, 300, 800, 300, 2300], 4);
   const picked = step >= 1 ? "삼겹살" : "";
-  const choices = ["삼겹살", "초밥", "당근을 흔들어주세요"];
+  const choices = ["삼겹살", "초밥", "당근을 흔들게요."];
 
   return (
     <Phone ref={ref}>
