@@ -3,6 +3,7 @@ export type Result = {
     id: string;
     title: string;
     winnerId: string | null;
+    tied: boolean;
     participantCount: number;
     options: { id: string; label: string; names: string[] }[];
     abstainNames: string[];
@@ -23,11 +24,14 @@ export function ResultView({ result }: { result: Result }) {
             className="rounded border border-gray-400 p-3"
           >
             <h2 className="text-xl font-semibold">{question.title}</h2>
-            {winner && (
+            {winner ? (
               <p className="my-2 text-lg font-semibold">
                 정해진 것: {winner.label}
               </p>
+            ) : (
+              <p className="my-2">참여한 사람이 없어 정해지지 않았어요.</p>
             )}
+            {question.tied && <p>동률이라 추첨으로 정했어요.</p>}
             <p>하는 사람: {question.participantCount}명</p>
             <ul className="list-disc pl-5">
               {question.options.map((option) => (
