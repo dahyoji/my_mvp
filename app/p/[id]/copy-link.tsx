@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function CopyLink() {
   const [message, setMessage] = useState("링크 복사");
@@ -15,8 +16,12 @@ export function CopyLink() {
   }
 
   return (
-    <button onClick={copy} className="rounded border border-gray-400 p-2">
+    <Button
+      variant="ghost"
+      onClick={copy}
+      className="h-auto min-h-12 whitespace-normal"
+    >
       {message}
-    </button>
+    </Button>
   );
 }

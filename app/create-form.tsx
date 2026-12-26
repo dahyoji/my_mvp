@@ -1,9 +1,13 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
+import { QuestionLabel } from "@/components/question-label";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { RETENTION_NOTICE } from "@/lib/retention";
 import { createPoll, type Question } from "./actions";
 
-const input = "w-full rounded border border-gray-400 bg-transparent p-2";
+const input = "h-10 md:text-base";
 const emptyQuestion = (): Question => ({
   title: "",
   options: ["", "", "", "", ""],
@@ -29,19 +33,35 @@ export function CreateForm() {
         const formData = new FormData(e.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-12"
     >
       <input type="hidden" name="questions" value={JSON.stringify(questions)} />
 
+      <label className="flex flex-col gap-4">
+        <span className="text-xl font-bold">마감</span>
+        <span className="flex flex-col gap-2">
+          한국 시간, 30일 이내
+          <Input
+            type="datetime-local"
+            name="deadline"
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+            className={input}
+          />
+        </span>
+      </label>
+
+      {/* 묶음은 박스 없이 여백과 글자로만 나눠요 (docs/design.md) */}
       {questions.map((question, index) => (
-        <fieldset
+        <section
           key={question.key}
-          className="flex flex-col gap-2 rounded border border-gray-400 p-3"
+          aria-labelledby={`q${question.key}`}
+          className="flex flex-col gap-4"
         >
-          <legend className="px-1">일 {index + 1}</legend>
-          <label className="flex flex-col gap-1">
+          <QuestionLabel id={`q${question.key}`}>일 {index + 1}</QuestionLabel>
+          <label className="flex flex-col gap-2">
             정할 일
-            <input
+            <Input
               maxLength={50}
               value={question.title}
               onChange={(e) => update(question.key, { title: e.target.value })}
@@ -49,86 +69,80 @@ export function CreateForm() {
             />
           </label>
 
-          <span>선택지 (2~5개)</span>
-          {question.options.map((value, i) => (
-            <input
-              key={i}
-              aria-label={`일 ${index + 1}의 선택지 ${i + 1}`}
-              placeholder={`선택지 ${i + 1}${i < 2 ? "" : " (안 써도 돼요)"}`}
-              maxLength={50}
-              value={value}
-              onChange={(e) =>
-                update(question.key, {
-                  options: question.options.map((v, j) =>
-                    j === i ? e.target.value : v,
-                  ),
-                })
-              }
-              className={input}
-            />
-          ))}
+          <div className="grid grid-cols-2 gap-2">
+            <span className="col-span-2">선택지 (2~5개)</span>
+            {question.options.map((value, i) => (
+              <Input
+                key={i}
+                aria-label={`일 ${index + 1}의 선택지 ${i + 1}`}
+                placeholder={`선택지 ${i + 1}${i < 2 ? "" : " (선택)"}`}
+                maxLength={50}
+                value={value}
+                onChange={(e) =>
+                  update(question.key, {
+                    options: question.options.map((v, j) =>
+                      j === i ? e.target.value : v,
+                    ),
+                  })
+                }
+                className={input}
+              />
+            ))}
+          </div>
 
-          <label className="flex gap-2">
+          <label className="flex items-center gap-2">
             <input
               type="checkbox"
               checked={question.allowAbstain}
               onChange={(e) =>
                 update(question.key, { allowAbstain: e.target.checked })
               }
+              className="size-4 accent-primary"
             />
             빠질 수 있어요 (&quot;당근을 흔들어주세요&quot; 추가)
           </label>
 
           {questions.length > 1 && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() =>
                 setQuestions(questions.filter((q) => q.key !== question.key))
               }
-              className="self-end underline"
+              className="h-12 self-end"
             >
               이 일 빼기
-            </button>
+            </Button>
           )}
-        </fieldset>
+        </section>
       ))}
 
       {questions.length < 5 && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() =>
             setQuestions([
               ...questions,
               { key: nextKey.current++, ...emptyQuestion() },
             ])
           }
-          className="rounded border border-gray-400 p-2"
+          className="h-12"
         >
-          일 추가 ({questions.length}/5)
-        </button>
+          + 일 추가 ({questions.length}/5)
+        </Button>
       )}
 
-      <label className="flex flex-col gap-1">
-        마감 (한국 시간, 30일 이내)
-        <input
-          type="datetime-local"
-          name="deadline"
-          value={deadline}
-          onChange={(e) => setDeadline(e.target.value)}
-          className={input}
-        />
-      </label>
-
-      <p aria-live="polite" className="text-red-600">
-        {state.error}
-      </p>
-
-      <button
-        disabled={pending}
-        className="rounded bg-foreground p-2 text-background disabled:opacity-50"
-      >
-        {pending ? "보내는 중..." : "만들기"}
-      </button>
+      {/* 핵심 버튼은 화면 아래에 붙어 있어요 */}
+      <div className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
+        <p aria-live="polite" className="text-xs text-destructive">
+          {state.error}
+        </p>
+        <Button disabled={pending} className="h-12">
+          {pending ? "보내는 중..." : "만들기"}
+        </Button>
+        <p className="text-xs text-muted-foreground">{RETENTION_NOTICE}</p>
+      </div>
     </form>
   );
 }

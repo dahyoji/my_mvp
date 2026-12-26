@@ -1,6 +1,10 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { QuestionLabel } from "@/components/question-label";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { submitVote, type VoteState } from "./actions";
 
 export type Poll = {
@@ -22,6 +26,9 @@ export type Ballot = {
 };
 
 const ABSTAIN = "당근을 흔들어주세요";
+
+// 선택지 줄: 테두리 없이, 고른 줄만 연한 주색 바탕
+const row = "flex min-h-12 items-center gap-2 rounded-lg px-4 py-2 break-words";
 
 export function VoteForm({
   pollId,
@@ -46,7 +53,12 @@ export function VoteForm({
     },
     { error: "" },
   );
+  // 아직 보내지 않고 화면에서 고른 일 (몇 개 골랐는지 세는 데만 써요)
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
   const editing = mode === "editing";
+  const chosenCount = poll.questions.filter(
+    (q) => q.id in ballot.choices || picked[q.id],
+  ).length;
   const hasRemaining = poll.questions.some((q) => !(q.id in ballot.choices));
   const hasChoice = Object.keys(ballot.choices).length > 0;
   const canSubmit = hasRemaining || editing;
@@ -59,17 +71,13 @@ export function VoteForm({
         const formData = new FormData(e.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-12"
     >
       {canSubmit &&
         (ballot.name === null ? (
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-2">
             이름 (별명도 괜찮아요)
-            <input
-              name="name"
-              maxLength={20}
-              className="w-full rounded border border-gray-400 bg-transparent p-2"
-            />
+            <Input name="name" maxLength={20} className="h-10 md:text-base" />
           </label>
         ) : (
           <p>
@@ -89,68 +97,84 @@ export function VoteForm({
         ];
 
         return (
-          <fieldset
+          <section
             key={question.id}
-            className="rounded border border-gray-400 p-3"
+            data-question
+            className="flex flex-col gap-4"
           >
-            <legend className="px-1 text-xl font-semibold">
+            <QuestionLabel id={`q-${question.id}`}>
               {question.title}
-            </legend>
+            </QuestionLabel>
             {answered && !editing ? (
-              <p>
+              <p className={`${row} bg-selected`}>
                 내 선택:{" "}
                 {mine === null
                   ? ABSTAIN
                   : question.options.find((o) => o.id === mine)?.label}
               </p>
             ) : (
-              items.map((item) => (
-                <label key={item.value} className="flex gap-2 py-1">
-                  <input
-                    type="radio"
-                    name={`q:${question.id}`}
-                    value={item.value}
-                    defaultChecked={
-                      answered && item.value === (mine ?? "abstain")
-                    }
-                  />
-                  {item.label}
-                </label>
-              ))
+              <RadioGroup
+                name={`q:${question.id}`}
+                aria-labelledby={`q-${question.id}`}
+                defaultValue={answered ? (mine ?? "abstain") : undefined}
+                onValueChange={() =>
+                  setPicked((p) => ({ ...p, [question.id]: true }))
+                }
+                className="grid-cols-2"
+              >
+                {items.map((item) => (
+                  <label
+                    key={item.value}
+                    className={`${row} cursor-pointer has-data-[state=checked]:bg-selected ${item.value === "abstain" ? "col-span-2" : ""}`}
+                  >
+                    <RadioGroupItem value={item.value} />
+                    {item.label}
+                  </label>
+                ))}
+              </RadioGroup>
             )}
-          </fieldset>
+          </section>
         );
       })}
 
-      {mode === "edited" && <p role="status">고쳤어요.</p>}
+      {(mode === "edited" || canSubmit || hasChoice) && (
+        // 핵심 버튼은 화면 아래에 붙어 있어요 (docs/design.md)
+        <div className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
+          {mode === "edited" && <p role="status">고쳤어요.</p>}
 
-      {canSubmit && (
-        <>
-          <p>마감 후에는 이름과 고른 것이 공개돼요.</p>
-          <p aria-live="polite" className="text-red-600">
-            {state.error}
-          </p>
-          <button
-            key="submit"
-            disabled={pending}
-            className="rounded bg-foreground p-2 text-background disabled:opacity-50"
-          >
-            {pending ? "보내는 중..." : editing ? "고친 것 보내기" : "보내기"}
-          </button>
-        </>
-      )}
+          {canSubmit && (
+            <>
+              <p className="text-xs text-muted-foreground">
+                {poll.questions.length}개 중 {chosenCount}개 골랐어요 · 마감
+                후에는 이름과 고른 것이 공개돼요.
+              </p>
+              <p aria-live="polite" className="text-xs text-destructive">
+                {state.error}
+              </p>
+              <Button key="submit" disabled={pending} className="h-12">
+                {pending
+                  ? "보내는 중..."
+                  : editing
+                    ? "고친 것 보내기"
+                    : "보내기"}
+              </Button>
+            </>
+          )}
 
-      {hasChoice && (
-        // key를 따로 줘야, 누른 버튼이 "보내기" 버튼으로 바뀌어 바로 전송되지 않아요.
-        <button
-          key={editing ? "cancel" : "edit"}
-          type="button"
-          disabled={pending}
-          onClick={() => setMode(editing ? "view" : "editing")}
-          className="rounded border border-gray-400 p-2 disabled:opacity-50"
-        >
-          {editing ? "취소" : "다시 고르기"}
-        </button>
+          {hasChoice && (
+            // key를 따로 줘야, 누른 버튼이 "보내기" 버튼으로 바뀌어 바로 전송되지 않아요.
+            <Button
+              key={editing ? "cancel" : "edit"}
+              type="button"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => setMode(editing ? "view" : "editing")}
+              className="h-12"
+            >
+              {editing ? "취소" : "다시 고르기"}
+            </Button>
+          )}
+        </div>
       )}
     </form>
   );

@@ -1,26 +1,110 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+/* 밝은 화면만 써요. 이 줄이 있어야 기기의 어두운 모드에 dark: 스타일이 반응하지 않아요. */
+@custom-variant dark (&:is(.dark *));
+
+/* 글꼴: Paperlogy (jsDelivr CDN) */
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2") format("woff2");
+}
+
+/* 토큰 값의 설명은 docs/design.md */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #001114;
+  --card: #f7f8f8;
+  --card-foreground: #001114;
+  --popover: #ffffff;
+  --popover-foreground: #001114;
+  --primary: #e1ef68; /* 바탕으로만 써요 */
+  --primary-foreground: #001114;
+  --selected: #f6fad2; /* 고른 줄: 주색 30% + 흰색 */
+  --secondary: #f0f1f1;
+  --secondary-foreground: #001114;
+  --muted: #f0f1f1;
+  --muted-foreground: #596466;
+  --accent: #f0f1f1;
+  --accent-foreground: #001114;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e0e2e3;
+  --input: #8c9495;
+  --ring: #001114;
+  --radius: 0.125rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-selected: var(--selected);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-4xl: 9999px; /* 배지 */
+
+  --font-sans: "Paperlogy", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --text-3xl: 1.75rem; /* 28px: 화면 제목, 요약의 큰 숫자 */
+  --text-3xl--line-height: 1.3;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 토스트(sonner)는 자체 글꼴과 그림자를 써서 여기서 맞춰요. 속성을 두 번 적어야 덮어써져요. */
+[data-sonner-toaster][data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+[data-sonner-toast][data-sonner-toast][data-styled="true"] {
+  box-shadow: none;
 }
