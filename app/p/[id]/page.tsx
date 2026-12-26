@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { RETENTION_NOTICE } from "@/lib/retention";
 import { getSupabase } from "@/lib/supabase";
 import { CopyLink } from "./copy-link";
 import { ResultView, type Result } from "./result";
@@ -7,6 +8,8 @@ import { VoteForm, type Ballot, type Poll } from "./vote-form";
 import { VOTER_COOKIE } from "@/lib/voter";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const MISSING_LINK = "보관 기간이 지났거나 없는 링크예요";
 
 const formatDeadline = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -26,7 +29,7 @@ export default function PollPage({ params }: PageProps<"/p/[id]">) {
 
 async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   const { id } = await params;
-  if (!UUID.test(id)) return <p>없는 링크예요.</p>;
+  if (!UUID.test(id)) return <p>{MISSING_LINK}</p>;
 
   const token = (await cookies()).get(VOTER_COOKIE)?.value;
   const supabase = getSupabase();
@@ -42,7 +45,7 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
     console.error("poll load failed", error);
     return <p>불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>;
   }
-  if (!pollResult.data) return <p>없는 링크예요.</p>;
+  if (!pollResult.data) return <p>{MISSING_LINK}</p>;
   const poll = pollResult.data as Poll;
   const ballot = ballotResult.data as Ballot;
 
@@ -67,6 +70,7 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
         <VoteForm pollId={id} poll={poll} ballot={ballot} />
       )}
       <CopyLink />
+      <p className="text-sm">{RETENTION_NOTICE}</p>
     </div>
   );
 }
