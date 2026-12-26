@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
-import { submitVote } from "./actions";
+import { startTransition, useActionState, useState } from "react";
+import { submitVote, type VoteState } from "./actions";
 
 export type Poll = {
   deadline: string;
@@ -32,12 +32,24 @@ export function VoteForm({
   poll: Poll;
   ballot: Ballot;
 }) {
+  const [mode, setMode] = useState<"view" | "editing" | "edited">("view");
   const [state, formAction, pending] = useActionState(
-    submitVote.bind(null, pollId),
+    async (prev: VoteState, formData: FormData) => {
+      const next = await submitVote(pollId, prev, formData);
+      if (!next.error) {
+        // 새 선택이 화면에 그려질 때 함께 "고치는 중"을 끝내요.
+        startTransition(() =>
+          setMode((m) => (m === "editing" ? "edited" : m)),
+        );
+      }
+      return next;
+    },
     { error: "" },
   );
-  const remaining = poll.questions.filter((q) => !(q.id in ballot.choices));
-  const canVote = remaining.length > 0;
+  const editing = mode === "editing";
+  const hasRemaining = poll.questions.some((q) => !(q.id in ballot.choices));
+  const hasChoice = Object.keys(ballot.choices).length > 0;
+  const canSubmit = hasRemaining || editing;
 
   return (
     <form
@@ -49,7 +61,7 @@ export function VoteForm({
       }}
       className="flex flex-col gap-4"
     >
-      {canVote &&
+      {canSubmit &&
         (ballot.name === null ? (
           <label className="flex flex-col gap-1">
             이름 (별명도 괜찮아요)
@@ -60,7 +72,10 @@ export function VoteForm({
             />
           </label>
         ) : (
-          <p>{ballot.name}님, 아직 안 고른 일이 있어요.</p>
+          <p>
+            {ballot.name}님,{" "}
+            {editing ? "고치는 중이에요." : "아직 안 고른 일이 있어요."}
+          </p>
         ))}
 
       {poll.questions.map((question) => {
@@ -81,7 +96,7 @@ export function VoteForm({
             <legend className="px-1 text-xl font-semibold">
               {question.title}
             </legend>
-            {answered ? (
+            {answered && !editing ? (
               <p>
                 내 선택:{" "}
                 {mine === null
@@ -95,6 +110,9 @@ export function VoteForm({
                     type="radio"
                     name={`q:${question.id}`}
                     value={item.value}
+                    defaultChecked={
+                      answered && item.value === (mine ?? "abstain")
+                    }
                   />
                   {item.label}
                 </label>
@@ -104,19 +122,35 @@ export function VoteForm({
         );
       })}
 
-      {canVote && (
+      {mode === "edited" && <p role="status">고쳤어요.</p>}
+
+      {canSubmit && (
         <>
           <p>마감 후에는 이름과 고른 것이 공개돼요.</p>
           <p aria-live="polite" className="text-red-600">
             {state.error}
           </p>
           <button
+            key="submit"
             disabled={pending}
             className="rounded bg-foreground p-2 text-background disabled:opacity-50"
           >
-            {pending ? "보내는 중..." : "보내기"}
+            {pending ? "보내는 중..." : editing ? "고친 것 보내기" : "보내기"}
           </button>
         </>
+      )}
+
+      {hasChoice && (
+        // key를 따로 줘야, 누른 버튼이 "보내기" 버튼으로 바뀌어 바로 전송되지 않아요.
+        <button
+          key={editing ? "cancel" : "edit"}
+          type="button"
+          disabled={pending}
+          onClick={() => setMode(editing ? "view" : "editing")}
+          className="rounded border border-gray-400 p-2 disabled:opacity-50"
+        >
+          {editing ? "취소" : "다시 고르기"}
+        </button>
       )}
     </form>
   );
