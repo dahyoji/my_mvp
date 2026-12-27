@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
+import { CalendarIcon, CheckIcon } from "lucide-react";
 import { Carrot } from "@/components/carrot";
 import { QuestionLabel } from "@/components/question-label";
 import { Button } from "@/components/ui/button";
@@ -42,13 +43,20 @@ export function CreateForm() {
         <span className="text-xl font-bold">마감</span>
         <span className="flex flex-col gap-2">
           30일 이내
-          <Input
-            type="datetime-local"
-            name="deadline"
-            value={deadline}
-            onChange={(e) => setDeadline(e.target.value)}
-            className={input}
-          />
+          {/* 휴대폰마다 아이콘이 달라서, 기본 아이콘은 투명하게 두고 달력을 직접 그려요. */}
+          <span className="relative flex">
+            <Input
+              type="datetime-local"
+              name="deadline"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className={`${input} appearance-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-date-and-time-value]:text-left`}
+            />
+            <CalendarIcon
+              aria-hidden
+              className="pointer-events-none absolute top-3 right-4 size-4"
+            />
+          </span>
         </span>
       </label>
 
@@ -92,14 +100,22 @@ export function CreateForm() {
           </div>
 
           <label className="flex items-center gap-2 px-4">
-            <input
-              type="checkbox"
-              checked={question.allowAbstain}
-              onChange={(e) =>
-                update(question.key, { allowAbstain: e.target.checked })
-              }
-              className="size-4 accent-primary"
-            />
+            {/* 기기마다 체크 색이 달라서 직접 그려요: 라임 바탕 + 검정 체크 */}
+            <span className="relative flex size-4 shrink-0">
+              <input
+                type="checkbox"
+                checked={question.allowAbstain}
+                onChange={(e) =>
+                  update(question.key, { allowAbstain: e.target.checked })
+                }
+                className="peer size-4 appearance-none rounded-lg border border-input outline-none checked:border-primary checked:bg-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+              <CheckIcon
+                aria-hidden
+                strokeWidth={3}
+                className="pointer-events-none absolute inset-0.5 hidden size-3 text-primary-foreground peer-checked:block"
+              />
+            </span>
             <span className="flex flex-col">
               <span>
                 당근을 흔들게요.
