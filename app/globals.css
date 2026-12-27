@@ -56,6 +56,13 @@
 }
 
 @theme inline {
+  /* 당근 흔들기: 좌우로 두 번 흔들고 잠깐 쉬어요. */
+  --animate-wave: wave 1.6s ease-in-out infinite;
+  @keyframes wave {
+    0%, 60%, 100% { rotate: 0deg; }
+    10%, 30% { rotate: -20deg; }
+    20%, 40% { rotate: 20deg; }
+  }
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

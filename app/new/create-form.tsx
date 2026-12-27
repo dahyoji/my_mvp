@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
+import { Carrot } from "@/components/carrot";
 import { QuestionLabel } from "@/components/question-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,7 +101,10 @@ export function CreateForm() {
               className="size-4 accent-primary"
             />
             <span className="flex flex-col">
-              당근을 흔들게요.
+              <span>
+                당근을 흔들게요.
+                <Carrot />
+              </span>
               <span className="text-xs text-muted-foreground">
                 빠질 수 있어요
               </span>

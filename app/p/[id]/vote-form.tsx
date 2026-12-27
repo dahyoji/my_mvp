@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Carrot } from "@/components/carrot";
 import { QuestionLabel } from "@/components/question-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,7 +129,21 @@ export function VoteForm({
                     className={`${row} cursor-pointer has-data-[state=checked]:bg-selected ${item.value === "abstain" ? "col-span-2" : ""}`}
                   >
                     <RadioGroupItem value={item.value} />
-                    {item.label}
+                    {item.value === "abstain" ? (
+                      <>
+                        <span className="flex flex-col">
+                        <span>
+                          {item.label}
+                          <Carrot />
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          이번에는 참여할 수 없어요
+                        </span>
+                      </span>
+                      </>
+                    ) : (
+                      item.label
+                    )}
                   </label>
                 ))}
               </RadioGroup>

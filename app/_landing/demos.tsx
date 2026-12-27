@@ -3,6 +3,7 @@
 // 핵심 기능 3개를 보여 주는 움직이는 목업이에요. 누르기 → 화면 바뀜 → 결과를 반복해요.
 // 데이터는 모두 예시이고, 아무것도 저장하지 않아요.
 import { ResultView, type Result } from "@/app/p/[id]/result";
+import { Carrot } from "@/components/carrot";
 import { QuestionLabel } from "@/components/question-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,7 +145,21 @@ export function VoteDemo() {
                   className={`${row} relative has-data-[state=checked]:bg-selected ${i === 2 ? "col-span-2" : ""}`}
                 >
                   <RadioGroupItem value={label} />
-                  {label}
+                  {i === 2 ? (
+                    <>
+                      <span className="flex flex-col">
+                        <span>
+                          {label}
+                          <Carrot />
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          이번에는 참여할 수 없어요
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    label
+                  )}
                   {step === 1 && i === 0 && <TapDot />}
                 </label>
               ))}
