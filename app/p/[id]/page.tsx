@@ -137,7 +137,7 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
           {result ? "정해진 결과" : "정할 일 고르기"}
         </h1>
         <p className="text-xs text-muted-foreground">
-          마감: {formatDeadline.format(new Date(poll.deadline))} (한국 시간)
+          마감: {formatDeadline.format(new Date(poll.deadline))}
           {result
             ? ` · 고른 사람 ${ballot.voterCount}명`
             : ` · 지금까지 고른 사람 ${ballot.voterCount}명`}

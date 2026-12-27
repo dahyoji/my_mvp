@@ -40,7 +40,7 @@ export function CreateForm() {
       <label className="flex flex-col gap-4">
         <span className="text-xl font-bold">마감</span>
         <span className="flex flex-col gap-2">
-          한국 시간, 30일 이내
+          30일 이내
           <Input
             type="datetime-local"
             name="deadline"
