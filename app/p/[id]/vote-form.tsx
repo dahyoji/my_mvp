@@ -166,7 +166,7 @@ export function VoteForm({
             <Button
               key={editing ? "cancel" : "edit"}
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={pending}
               onClick={() => setMode(editing ? "view" : "editing")}
               className="h-12"

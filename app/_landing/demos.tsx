@@ -32,7 +32,7 @@ function Press({
   children,
 }: {
   pressed: boolean;
-  variant?: "default" | "ghost";
+  variant?: "default" | "outline";
   children: React.ReactNode;
 }) {
   return (
@@ -107,7 +107,7 @@ export function CreateDemo() {
             <Button type="button" className="h-12">
               보내기
             </Button>
-            <Press variant="ghost" pressed={step === 3}>
+            <Press variant="outline" pressed={step === 3}>
               링크 복사
             </Press>
           </div>
@@ -161,7 +161,7 @@ export function VoteDemo() {
             <QuestionLabel>회식 메뉴</QuestionLabel>
             <p className={`${row} bg-selected`}>내 선택: 삼겹살</p>
           </div>
-          <Button type="button" variant="ghost" className="h-12">
+          <Button type="button" variant="outline" className="h-12">
             다시 고르기
           </Button>
         </Screen>

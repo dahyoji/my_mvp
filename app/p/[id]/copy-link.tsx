@@ -17,7 +17,7 @@ export function CopyLink() {
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       onClick={copy}
       className="h-auto min-h-12 whitespace-normal"
     >

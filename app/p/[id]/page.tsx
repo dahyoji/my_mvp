@@ -7,7 +7,8 @@ import { getSupabase } from "@/lib/supabase";
 import { CopyLink } from "./copy-link";
 import { ResultView, type Result } from "./result";
 import { VoteForm, type Ballot, type Poll } from "./vote-form";
-import { VOTER_COOKIE } from "@/lib/voter";
+import { CREATED_COOKIE, VOTER_COOKIE } from "@/lib/voter";
+import { DeadlineRefresh } from "./deadline-refresh";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,6 +19,9 @@ const formatDeadline = new Intl.DateTimeFormat("ko-KR", {
   dateStyle: "long",
   timeStyle: "short",
 });
+
+// 마감까지 남은 시간(밀리초)
+const msUntil = (iso: string) => new Date(iso).getTime() - Date.now();
 
 // 제목과 화면이 같은 내용을 쓰므로 한 번만 불러요.
 const getPoll = cache(async (id: string) =>
@@ -94,7 +98,9 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   const { id } = await params;
   if (!UUID.test(id)) return <Notice title={MISSING_LINK} />;
 
-  const token = (await cookies()).get(VOTER_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(VOTER_COOKIE)?.value;
+  const justCreated = cookieStore.has(CREATED_COOKIE);
   const supabase = getSupabase();
   const [pollResult, ballotResult] = await Promise.all([
     getPoll(id),
@@ -129,9 +135,21 @@ async function PollView({ params }: Pick<PageProps<"/p/[id]">, "params">) {
     result = response.data as Result;
   }
 
+  const remainingMs = msUntil(poll.deadline);
+
   // 화면 순서: 제목 → 고르기(또는 결과) → 링크 복사 (docs/design.md)
   return (
     <div className="flex flex-col gap-12">
+      {!result && <DeadlineRefresh remainingMs={remainingMs} />}
+      {!result && justCreated && (
+        <div className="flex flex-col gap-2">
+          <p className="text-xl font-bold">링크를 복사해서 보내세요</p>
+          <p className="text-sm text-muted-foreground">
+            맨 아래 &quot;링크 복사&quot;를 눌러 단톡방에 보내면 팀원이 고를 수
+            있어요.
+          </p>
+        </div>
+      )}
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">
           {result ? "정해진 결과" : "정할 일 고르기"}

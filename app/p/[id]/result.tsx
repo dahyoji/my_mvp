@@ -22,7 +22,7 @@ export type Result = {
 };
 
 // 가장 크게 보이는 것은 "뭘로 정해졌는지" 하나예요.
-// 표 수는 작고 흐린 글씨로, 누가 뭘 골랐는지는 그 아래 표로 보여 줘요.
+// 누가 뭘 골랐는지는 그 아래 표로 보여 줘요.
 
 // 일 하나에서 한 사람은 하나만 고르므로 이름 하나가 표의 한 줄이에요.
 // 이름이 같은 사람이 있을 수 있어서 이름으로 합치지 않아요.
@@ -103,19 +103,9 @@ export function ResultView({ result }: { result: Result }) {
                 참여한 사람이 없어 정해지지 않았어요.
               </p>
             )}
-            <ul className="flex flex-col gap-2 text-sm break-words text-muted-foreground">
-              <li>
-                {[
-                  ...question.options.map(
-                    (o) => `${o.label} ${o.names.length}표`,
-                  ),
-                  ...(question.abstainNames.length > 0
-                    ? [`빠짐 ${question.abstainNames.length}명`]
-                    : []),
-                ].join(" · ")}
-              </li>
-              <li>하는 사람 {question.participantCount}명</li>
-            </ul>
+            <p className="text-sm text-muted-foreground">
+              하는 사람 {question.participantCount}명
+            </p>
             <PickTable question={question} />
           </section>
         );

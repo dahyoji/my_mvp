@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
+import { CREATED_COOKIE } from "@/lib/voter";
 
 export type CreateState = { error: string };
 
@@ -41,6 +43,15 @@ export async function createPoll(
     console.error("create_poll failed", error);
     return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
+
+  // 만든 사람에게만 "링크 보내기" 안내를 보여 주려고 1시간 동안 표시해 둬요.
+  // 주소에 붙이지 않아서 링크를 복사해도 따라가지 않아요.
+  (await cookies()).set(CREATED_COOKIE, "1", {
+    path: `/p/${data}`,
+    maxAge: 60 * 60,
+    httpOnly: true,
+    sameSite: "lax",
+  });
 
   redirect(`/p/${data}`);
 }
