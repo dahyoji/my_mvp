@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { cache, Suspense } from "react";
+import { HomeLink } from "@/components/home-link";
 import { RETENTION_NOTICE } from "@/lib/retention";
 import { SERVICE_NAME, SERVICE_SENTENCE } from "@/lib/service";
 import { getSupabase } from "@/lib/supabase";
@@ -61,6 +62,7 @@ export async function generateMetadata({
 export default function PollPage({ params }: PageProps<"/p/[id]">) {
   return (
     <main className="mx-auto w-full max-w-md p-6">
+      <HomeLink />
       <Suspense fallback={<Loading />}>
         <PollView params={params} />
       </Suspense>

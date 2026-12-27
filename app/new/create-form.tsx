@@ -22,6 +22,8 @@ export function CreateForm() {
   const [questions, setQuestions] = useState([{ key: 0, ...emptyQuestion() }]);
   const [deadline, setDeadline] = useState("");
   const nextKey = useRef(1);
+  // 오류를 본 뒤 무언가 고치면 문구를 지워요. 다시 보내면 새 결과가 나와요.
+  const [fixed, setFixed] = useState<typeof state | null>(null);
 
   function update(key: number, change: Partial<Question>) {
     setQuestions(questions.map((q) => (q.key === key ? { ...q, ...change } : q)));
@@ -35,6 +37,7 @@ export function CreateForm() {
         const formData = new FormData(e.currentTarget);
         startTransition(() => formAction(formData));
       }}
+      onChange={() => setFixed(state)}
       className="flex flex-col gap-12"
     >
       <input type="hidden" name="questions" value={JSON.stringify(questions)} />
@@ -161,7 +164,7 @@ export function CreateForm() {
       {/* 핵심 버튼은 화면 아래에 붙어 있어요 */}
       <div className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
         <p aria-live="polite" className="text-xs text-destructive">
-          {state.error}
+          {state === fixed ? "" : state.error}
         </p>
         <Button disabled={pending} className="h-12">
           {pending ? "보내는 중..." : "만들기"}
