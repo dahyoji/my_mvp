@@ -46,7 +46,7 @@ export function CreateForm() {
             name="deadline"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className={input}
+            className={`${input} px-4`}
           />
         </span>
       </label>
