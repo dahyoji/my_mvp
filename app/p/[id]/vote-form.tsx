@@ -77,7 +77,7 @@ export function VoteForm({
         (ballot.name === null ? (
           <label className="flex flex-col gap-2">
             이름 (별명도 괜찮아요)
-            <Input name="name" maxLength={20} className="h-10 md:text-base" />
+            <Input name="name" maxLength={20} className="h-10 px-4 md:text-base" />
           </label>
         ) : (
           <p>

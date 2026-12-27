@@ -10,7 +10,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Phone } from "./phone";
 import { useLoop } from "./use-loop";
 
-const input = "h-10 md:text-base";
+const input = "h-10 px-4 md:text-base";
 const row = "flex min-h-12 items-center gap-2 rounded-lg px-4 py-2";
 const enter = "animate-in fade-in duration-300 motion-reduce:animate-none";
 

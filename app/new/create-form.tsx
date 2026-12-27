@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { RETENTION_NOTICE } from "@/lib/retention";
 import { createPoll, type Question } from "./actions";
 
-const input = "h-10 md:text-base";
+const input = "h-10 px-4 md:text-base";
 const emptyQuestion = (): Question => ({
   title: "",
   options: ["", "", "", "", ""],
@@ -46,7 +46,7 @@ export function CreateForm() {
             name="deadline"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className={`${input} px-4`}
+            className={input}
           />
         </span>
       </label>
@@ -90,7 +90,7 @@ export function CreateForm() {
             ))}
           </div>
 
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 px-4">
             <input
               type="checkbox"
               checked={question.allowAbstain}

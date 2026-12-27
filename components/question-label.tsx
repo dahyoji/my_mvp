@@ -9,7 +9,7 @@ export function QuestionLabel({
   return (
     <h2
       id={id}
-      className="max-w-full self-start bg-foreground px-2 py-1 text-base font-bold break-words text-primary"
+      className="max-w-full self-start bg-foreground px-4 py-1 text-base font-bold break-words text-primary"
     >
       {children}
     </h2>

@@ -46,7 +46,7 @@ function PickTable({ question }: { question: Result["questions"][number] }) {
     <Table aria-label={`${question.title}: 누가 뭘 골랐는지`}>
       <TableHeader>
         <TableRow>
-          <TableHead>이름</TableHead>
+          <TableHead className="pl-4">이름</TableHead>
           {columns.map((column) => (
             <TableHead
               key={column.id}
@@ -60,7 +60,7 @@ function PickTable({ question }: { question: Result["questions"][number] }) {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.key} className="text-muted-foreground">
-            <TableCell>{row.name}</TableCell>
+            <TableCell className="pl-4">{row.name}</TableCell>
             {columns.map((column) => (
               <TableCell key={column.id} className="text-center">
                 {column.id === row.columnId ? (
