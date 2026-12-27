@@ -1,5 +1,4 @@
 import { QuestionLabel } from "@/components/question-label";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -89,8 +88,7 @@ export function ResultView({ result }: { result: Result }) {
           <section key={question.id} className="flex flex-col gap-4">
             <QuestionLabel>{question.title}</QuestionLabel>
             {winner ? (
-              <div className="flex flex-col items-start gap-2">
-                <Badge variant="done">정해짐</Badge>
+              <div className="flex flex-col gap-2">
                 <p className="text-3xl font-bold break-words">{winner.label}</p>
                 {question.tied && (
                   <p className="text-xs text-muted-foreground">
